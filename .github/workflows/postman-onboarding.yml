@@ -41,6 +41,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Validate GitHub push token
+        shell: bash
+        env:
+          GH_PUSH_TOKEN: ${{ secrets.GH_WORKFLOW_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if [[ -z "$GH_PUSH_TOKEN" ]]; then
+            echo "::error::GH_WORKFLOW_TOKEN is missing or unavailable"
+            exit 1
+          fi
+
+          echo "GitHub push token is present."
+
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+            -H "Authorization: Bearer $GH_PUSH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPOSITORY")
+
+          if [[ "$STATUS" != "200" ]]; then
+            echo "::error::Token cannot access repository. HTTP $STATUS"
+            exit 1
+          fi
+
+          echo "GitHub token successfully authenticated."
       - name: Checkout repository
         uses: actions/checkout@v5
 
