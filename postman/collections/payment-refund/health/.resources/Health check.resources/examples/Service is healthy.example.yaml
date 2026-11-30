@@ -1,4 +1,5 @@
 $kind: http-example
+id: 50afdc58-af82-407e-9082-357c30760b73
 request:
   url: "{{baseUrl}}/health"
   method: GET

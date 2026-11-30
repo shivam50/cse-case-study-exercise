@@ -1,4 +1,5 @@
 $kind: http-example
+id: d80c2910-70d3-486d-8da5-ad1eededeb13
 request:
   url: "{{baseUrl}}/refunds/:refundId/cancel"
   method: POST
@@ -13,7 +14,6 @@ request:
   pathVariables:
     - key: refundId
       value: rfnd_abc123def456
-      disabled: false
       description: Unique identifier for the refund
   body:
     type: json
