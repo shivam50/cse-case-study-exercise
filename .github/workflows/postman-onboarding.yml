@@ -65,7 +65,7 @@ jobs:
           spec-url: ${{ inputs.spec_url }}
           spec-path: ${{ inputs.spec_path }}
           domain: ${{ inputs.domain }}
-          github-token: ${{ github.token }}
+          github-token: ${{ secrets.GH_WORKFLOW_TOKEN }}
           gh-fallback-token: ${{ secrets.GH_WORKFLOW_TOKEN }}
 
           postman-api-key: ${{ secrets.POSTMAN_API_KEY }}
