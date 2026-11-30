@@ -73,4 +73,3 @@ jobs:
           postman-team-id: ${{ steps.postman-token.outputs.team-id }}
           postman-region: us
 
-          github-token: ${{ github.token }}
