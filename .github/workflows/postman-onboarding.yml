@@ -1,0 +1,70 @@
+
+name: Postman API Onboarding
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_name:
+        description: Service project name
+        required: true
+        type: string
+        default: payment-refund
+
+      spec_url:
+        description: Public raw URL for OpenAPI spec (optional)
+        required: false
+        type: string
+
+      spec_path:
+        description: Local OpenAPI spec path
+        required: true
+        type: string
+        default: specs/payment-refund-api-openapi.yaml
+
+      domain:
+        description: Business domain
+        required: false
+        type: string
+        default: payments
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  onboard:
+    name: Onboard API into Postman
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Validate OpenAPI specification
+        run: |
+          test -f "${{ inputs.spec_path }}" || {
+            echo "OpenAPI spec not found"
+            exit 1
+          }
+
+      - name: Resolve Postman service token
+        id: postman-token
+        uses: postman-cs/postman-resolve-service-token-action@v2
+        with:
+          postman-api-key: ${{ secrets.POSTMAN_API_KEY }}
+          postman-region: us
+
+      - name: Onboard API into Postman
+        uses: postman-cs/postman-api-onboarding-action@v3
+        with:
+          project-name: ${{ inputs.project_name }}
+          spec-url: ${{ inputs.spec_url }}
+          spec-path: ${{ inputs.spec_path }}
+          domain: ${{ inputs.domain }}
+
+          postman-api-key: ${{ secrets.POSTMAN_API_KEY }}
+          postman-access-token: ${{ steps.postman-token.outputs.token }}
+          postman-team-id: ${{ steps.postman-token.outputs.team-id }}
+          postman-region: us
+
+          github-token: ${{ github.token }}
